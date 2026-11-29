@@ -81,17 +81,24 @@ class StoreRepository(
                 emit(CatalogSeeder.defaultHomepageConfig())
             }
 
-    fun observeDraftHomepage(): Flow<HomepageConfig> =
-        db.collection("homepage_config").document("draft")
-            .snapshots()
-            .map { snap ->
-                if (snap.exists()) parseHomepageSnapshot(snap, "draft")
-                else CatalogSeeder.defaultHomepageConfig().copy(id = "draft")
-            }
-            .catch { error ->
-                handleStreamError(error, OperationType.GET, "homepage_config/draft")
-                emit(CatalogSeeder.defaultHomepageConfig().copy(id = "draft"))
-            }
+    fun observeDraftHomepage(): Flow<HomepageConfig> = flow {
+        if (auth.currentUser == null) {
+            emit(CatalogSeeder.defaultHomepageConfig().copy(id = "draft"))
+            return@flow
+        }
+        emitAll(
+            db.collection("homepage_config").document("draft")
+                .snapshots()
+                .map { snap ->
+                    if (snap.exists()) parseHomepageSnapshot(snap, "draft")
+                    else CatalogSeeder.defaultHomepageConfig().copy(id = "draft")
+                }
+                .catch { error ->
+                    handleStreamError(error, OperationType.GET, "homepage_config/draft")
+                    emit(CatalogSeeder.defaultHomepageConfig().copy(id = "draft"))
+                }
+        )
+    }
 
     fun observeCategories(): Flow<List<CategoryItem>> =
         db.collection("categories")
@@ -129,7 +136,7 @@ class StoreRepository(
                 .map { snap -> snap.documents.mapNotNull { parseOrderDocument(it) } }
                 .catch { error ->
                     handleStreamError(error, OperationType.LIST, "orders")
-                    throw error
+                    emit(emptyList())
                 }
         )
     }
@@ -149,7 +156,7 @@ class StoreRepository(
                 }
                 .catch { error ->
                     handleStreamError(error, OperationType.LIST, "orders")
-                    throw error
+                    emit(emptyList())
                 }
         )
     }
@@ -169,7 +176,7 @@ class StoreRepository(
                 }
                 .catch { error ->
                     handleStreamError(error, OperationType.LIST, "orders")
-                    throw error
+                    emit(emptyList())
                 }
         )
     }
@@ -200,7 +207,7 @@ class StoreRepository(
         }
         val query = when (role) {
             "ADMIN" -> db.collection("notifications").orderBy("createdAt", Query.Direction.DESCENDING).limit(50)
-            "DELIVERY" -> db.collection("notifications").whereEqualTo("recipientRole", "DELIVERY").limit(50)
+            "DELIVERY" -> db.collection("notifications").whereEqualTo("recipientUid", uid).limit(50)
             else -> db.collection("notifications").whereEqualTo("recipientUid", uid).limit(50)
         }
         emitAll(

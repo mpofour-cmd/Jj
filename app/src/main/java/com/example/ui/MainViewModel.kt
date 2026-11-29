@@ -162,7 +162,7 @@ class MainViewModel(
 
     val adminOrders: StateFlow<List<OrderRecord>> = combine(portal, currentUser) { p, u -> p to u }
         .flatMapLatest { (p, u) ->
-            if (p == AppPortal.ADMIN && u != null) repository.observeAdminOrders() else flowOf(emptyList())
+            if (p == AppPortal.ADMIN && isAuthorizedAdminUser(u)) repository.observeAdminOrders() else flowOf(emptyList())
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
@@ -174,14 +174,17 @@ class MainViewModel(
 
     val deliveryPartners: StateFlow<List<DeliveryPartner>> = combine(portal, currentUser) { p, u -> p to u }
         .flatMapLatest { (p, u) ->
-            if (p == AppPortal.ADMIN && u != null) repository.observeDeliveryPartners() else flowOf(emptyList())
+            if (p == AppPortal.ADMIN && isAuthorizedAdminUser(u)) repository.observeDeliveryPartners() else flowOf(emptyList())
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
     val cloudNotifications: StateFlow<List<AppNotification>> = combine(portal, currentUser) { p, u -> p to u }
         .flatMapLatest { (p, u) ->
-            if (u == null) flowOf(emptyList())
-            else repository.observeNotifications(p.name, u.uid)
+            when {
+                u == null -> flowOf(emptyList())
+                p == AppPortal.ADMIN && !isAuthorizedAdminUser(u) -> flowOf(emptyList())
+                else -> repository.observeNotifications(p.name, u.uid)
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
@@ -304,9 +307,17 @@ class MainViewModel(
             }
         }
         viewModelScope.launch {
-            repository.observeDraftHomepage().collect { draft ->
-                _draftHomepage.value = draft
-            }
+            combine(portal, currentUser) { p, u -> p to u }
+                .flatMapLatest { (p, u) ->
+                    if (p == AppPortal.ADMIN && isAuthorizedAdminUser(u)) {
+                        repository.observeDraftHomepage()
+                    } else {
+                        flowOf(publishedHomepage.value.copy(id = "draft"))
+                    }
+                }
+                .collect { draft ->
+                    _draftHomepage.value = draft
+                }
         }
         viewModelScope.launch {
             currentUser.collect { user ->
@@ -315,6 +326,11 @@ class MainViewModel(
                 }
             }
         }
+    }
+
+    private fun isAuthorizedAdminUser(user: FirebaseUser?): Boolean {
+        val email = user?.email ?: return false
+        return email.equals("mpofour@gmail.com", ignoreCase = true)
     }
 
     private fun seedLocalCatalogIfNeeded() {
