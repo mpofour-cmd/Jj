@@ -1,0 +1,6 @@
+{
+  "name": "APNA KIRANA",
+  "description": "APNA KIRANA powered by G MART – Grocery delivery app for Udaipura, Raisen (MP)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

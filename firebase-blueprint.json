@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Global store configuration, delivery policy, and 10 km Udaipura service radius parameters.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "poweredBy": { "type": "string" },
+        "locationName": { "type": "string" },
+        "storeLat": { "type": "number" },
+        "storeLng": { "type": "number" },
+        "serviceRadiusKm": { "type": "number" },
+        "freeDeliveryOrderCount": { "type": "integer" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "standardDeliveryFee": { "type": "number" },
+        "allowCancelBeforePacked": { "type": "boolean" },
+        "lowStockThreshold": { "type": "integer" },
+        "supportPhone": { "type": "string" },
+        "supportWhatsapp": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()" }
+      },
+      "required": ["storeName", "poweredBy", "serviceRadiusKm", "freeDeliveryOrderCount", "freeDeliveryThreshold", "standardDeliveryFee", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Bilingual grocery category.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string" },
+        "nameHi": { "type": "string" },
+        "imageKey": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameHi", "displayOrder", "active", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Grocery product with pricing, auto discount, stock, and variants.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string" },
+        "nameHi": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "descriptionHi": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "imageKeys": { "type": "array" },
+        "mrp": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "allowPriceAboveMrp": { "type": "boolean" },
+        "weightLabel": { "type": "string" },
+        "stock": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "variants": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "todayDeal": { "type": "boolean" },
+        "newArrival": { "type": "boolean" },
+        "specialFiftyOff": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "categoryId", "mrp", "sellingPrice", "stock", "salesCount", "createdAt", "updatedAt"]
+    },
+    "HomepageConfig": {
+      "title": "HomepageConfig",
+      "description": "Dynamic customer homepage banners, sections, and coupons managed by admin.",
+      "type": "object",
+      "properties": {
+        "banners": { "type": "array" },
+        "sections": { "type": "array" },
+        "coupons": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["banners", "sections", "coupons", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer COD order with itemized pricing, delivery policy breakdown, and status.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "fullAddress": { "type": "string" },
+        "locality": { "type": "string" },
+        "landmark": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "distanceKm": { "type": "number" },
+        "items": { "type": "array" },
+        "totalMrp": { "type": "number" },
+        "totalDiscount": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "couponDiscount": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["COD"] },
+        "status": {
+          "type": "string",
+          "enum": ["ORDER_PLACED", "PENDING_CONFIRMATION", "ACCEPTED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]
+        },
+        "deliveryPartnerUid": { "type": "string" },
+        "deliveryPartnerName": { "type": "string" },
+        "deliveryPartnerPhone": { "type": "string" },
+        "notes": { "type": "string" },
+        "customerOrderIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerUid", "customerName", "mobileNumber", "fullAddress", "locality", "distanceKm", "items", "totalMrp", "totalDiscount", "deliveryCharge", "grandTotal", "paymentMethod", "status", "customerOrderIndex", "createdAt", "updatedAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Order lookup record keyed by orderNumber_mobileNumber for secure guest tracking.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "customerName": { "type": "string" },
+        "locality": { "type": "string" },
+        "status": { "type": "string" },
+        "deliveryPartnerName": { "type": "string" },
+        "deliveryPartnerPhone": { "type": "string" },
+        "totalMrp": { "type": "number" },
+        "totalDiscount": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "itemsSummary": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "mobileNumber", "customerName", "status", "totalMrp", "totalDiscount", "deliveryCharge", "grandTotal", "paymentMethod", "itemCount", "createdAt", "updatedAt"]
+    },
+    "CustomerStats": {
+      "title": "CustomerStats",
+      "description": "Per-mobile order count for enforcing First 3 Free Deliveries.",
+      "type": "object",
+      "properties": {
+        "mobileNumber": { "type": "string" },
+        "orderCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mobileNumber", "orderCount", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "DeliveryPartner": {
+      "title": "DeliveryPartner",
+      "description": "Delivery partner profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "phone", "active", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Customer saved delivery address.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "fullName": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "fullAddress": { "type": "string" },
+        "locality": { "type": "string" },
+        "landmark": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "mobileNumber", "fullAddress", "locality", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Role-scoped operational notification.",
+      "type": "object",
+      "properties": {
+        "recipientRole": { "type": "string", "enum": ["ADMIN", "DELIVERY", "CUSTOMER"] },
+        "recipientUid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "orderId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientRole", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/store_config/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Store delivery policy and Udaipura location settings."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Grocery product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Cloud-synced grocery product catalog and stock."
+    },
+    "/homepage_config/{docId}": {
+      "schema": { "$ref": "#/entities/HomepageConfig" },
+      "description": "Published and draft homepage layout, banners, and collections."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with full delivery details and status."
+    },
+    "/order_tracking/{trackingKey}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Guest order tracking lookup keyed by orderNumber_mobileNumber."
+    },
+    "/customer_stats/{mobileNumber}": {
+      "schema": { "$ref": "#/entities/CustomerStats" },
+      "description": "Order count per mobile number for First 3 Free Deliveries rule."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    },
+    "/delivery_partners/{uid}": {
+      "schema": { "$ref": "#/entities/DeliveryPartner" },
+      "description": "Delivery partner profiles."
+    },
+    "/users/{userId}/saved_addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Authenticated customer saved addresses."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Operational notifications for Admin, Delivery Partners, and Customers."
+    }
+  }
+}
